@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عقارات البتول</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0a1d;--card:#17132f;--ink:#f3eefc;--mut:#aaa0c8;--gold:#e8c36a;--line:#3a3060;--glow:0 0 22px #e8c36a66;--sky:#35206b}
+:root[data-theme=light]{color-scheme:light;--bg:#f7f5fc;--card:#fff;--ink:#1d1640;--mut:#665e88;--gold:#8a6410;--line:#ded7ef;--glow:0 0 20px #7a55d055;--sky:#e6dcfb}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,var(--sky),var(--bg) 60%);color:var(--ink);font:15px/1.7 Alexandria,Tahoma,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:16px}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.logo{font:700 30px 'Reem Kufi',serif;color:var(--gold);text-shadow:var(--glow);margin-inline-end:auto}
+h1{font:700 clamp(28px,6vw,48px)/1.5 'Reem Kufi',serif;text-align:center;margin:30px 0 16px}
+button,input,select,textarea,.btn{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--card);color:var(--ink);text-decoration:none}
+button,.btn{cursor:pointer;display:inline-block}
+button:hover,.btn:hover,:focus-visible{border-color:var(--gold);box-shadow:var(--glow)}
+.primary{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:600;box-shadow:var(--glow)}
+.filters,form{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.card:hover{border-color:var(--gold);box-shadow:var(--glow)}
+.pic{height:170px;display:grid;place-items:center;background:var(--sky);color:var(--gold);font:700 34px 'Reem Kufi',serif}
+.pic img,.pic video{width:100%;height:100%;object-fit:cover}
+.body{padding:14px}h3{margin:0;font-size:16px}
+.price{color:var(--gold);font-weight:600;font-size:20px}
+.mut{color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+dialog{width:min(620px,94vw);max-height:90vh;border:1px solid var(--gold);border-radius:18px;background:var(--card);color:var(--ink);box-shadow:var(--glow)}
+dialog::backdrop{background:#000a}
+dialog img,dialog video{width:100%;border-radius:12px;margin-bottom:8px}
+.full{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <span class="logo">عقارات البتول</span>
+ <button id="mode">الوضع الفاتح</button>
+ <button id="favBtn">المفضلة</button>
+ <button id="mineBtn" hidden>إعلاناتي</button>
+ <button id="loginBtn">دخول</button>
+ <button class="primary" id="addBtn">أضف إعلانك</button>
+</header>
+<h1>بيتك وأرضك في مكان واحد</h1>
+<div class="filters">
+ <input id="q" placeholder="ابحث بالعنوان">
+ <select id="type"></select>
+ <select id="region"></select>
+ <input id="minArea" type="number" min="0" placeholder="أقل مساحة (م²)">
+ <input id="max" type="number" min="0" placeholder="أقصى سعر">
+ <select id="rooms"><option value="">أي عدد غرف</option><option value="1">غرفة أو أكتر</option><option value="2">غرفتين أو أكتر</option><option value="3">3 غرف أو أكتر</option></select>
+</div>
+<div class="grid" id="list"></div>
+</div>
+<dialog id="details"></dialog>
+<dialog id="add">
+ <h2>أضف إعلانك</h2>
+ <form id="form">
+  <input class="full" name="title" placeholder="عنوان الإعلان" required>
+  <select name="type" id="newType"></select>
+  <input name="region" placeholder="المحافظة أو المنطقة" required>
+  <input name="place" placeholder="العنوان بالتفصيل">
+  <input name="area" type="number" min="1" placeholder="المساحة (م²)" required>
+  <input name="rooms" type="number" min="0" placeholder="عدد الغرف">
+  <input name="price" type="number" min="1" placeholder="السعر بالجنيه" required>
+  <input name="phone" type="tel" inputmode="numeric" pattern="01[0-9]{9}" placeholder="موبايل (01xxxxxxxxx)" required>
+  <input name="fb" dir="ltr" pattern="[A-Za-z0-9.]+" placeholder="اسم مستخدم ماسنجر (اختياري)">
+  <input name="map" id="map" type="url" placeholder="رابط المكان من خرائط جوجل">
+  <button type="button" id="here">استخدم مكاني الحالي</button>
+  <textarea class="full" name="description" placeholder="الوصف"></textarea>
+  <label class="full">صور وفيديوهات <input type="file" id="media" accept="image/*,video/*" multiple></label>
+  <p class="full mut">رقمك وبيانات الإعلان هتظهر لكل الزوار.</p>
+  <button class="primary">انشر الإعلان</button>
+  <button type="button" id="cancel">إلغاء</button>
+ </form>
+</dialog>
+<dialog id="auth">
+ <h2>حسابك</h2>
+ <form id="authForm">
+  <input class="full" id="email" type="email" placeholder="الإيميل" required>
+  <input class="full" id="pass" type="password" minlength="8" placeholder="كلمة السر (8 حروف على الأقل)" required>
+  <button class="primary">دخول</button>
+  <button type="button" id="signup">حساب جديد</button>
+  <button type="button" id="authCancel">إلغاء</button>
+  <p class="full" id="authMsg"></p>
+ </form>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const URL_='https://ppxqnjhmgwgxbmzyqszh.supabase.co';
+const sb=supabase.createClient(URL_,'sb_publishable_NcHVc6skGl0QMF-pwTQrXA_goFqMkoI');
+const types=['شقة للبيع','شقة للإيجار','أرض للبيع','بيت أو فيلا للبيع','محل للبيع أو الإيجار'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=n=>Number(n).toLocaleString('ar-EG')+' جنيه';
+const opts=(a,first)=>(first?`<option value="">${first}</option>`:'')+a.map(x=>`<option>${esc(x)}</option>`).join('');
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+let ads=[],user=null,admin=false,view='all',favs=[];
+try{favs=JSON.parse(store.get('favs'))||[]}catch{}
+
+function setMode(m){document.documentElement.dataset.theme=m;$('mode').textContent=m==='dark'?'الوضع الفاتح':'الوضع الداكن';store.set('mode',m)}
+setMode(store.get('mode')||'dark');
+$('mode').onclick=()=>setMode(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+const tag=p=>{const src=esc(`${URL_}/storage/v1/object/public/media/${encodeURI(p)}`);
+ return /\.(mp4|webm|mov)$/i.test(p)?`<video src="${src}" controls playsinline preload="metadata"></video>`:`<img src="${src}" alt="صورة العقار">`};
+const info=a=>`${esc(a.type)}، ${esc(a.region)}<br>${esc(a.area)} م²${a.rooms?`، ${esc(a.rooms)} غرف`:''}`;
+
+function render(){
+ const q=$('q').value.trim(),t=$('type').value,r=$('region').value,min=+$('minArea').value,max=+$('max').value,rm=+$('rooms').value;
+ const list=ads.filter(a=>(!q||a.title.includes(q))&&(!t||a.type===t)&&(!r||a.region===r)&&a.area>=min&&(!max||a.price<=max)&&(!rm||a.rooms>=rm)
+  &&(view!=='fav'||favs.includes(a.id))&&(view!=='mine'||a.user_id===user?.id));
+ $('list').innerHTML=list.map(a=>`<article class="card"><div class="pic">${a.media[0]?tag(a.media[0]):esc(a.area)+' م²'}</div><div class="body">
+ <div class="price">${money(a.price)}</div><h3>${esc(a.title)}</h3><div class="mut">${info(a)}${a.status==='pending'?'<br><b>قيد المراجعة</b>':''}</div>
+ <div class="row"><button class="primary" data-act="open" data-id="${a.id}">التفاصيل</button><button data-act="fav" data-id="${a.id}">${favs.includes(a.id)?'★ محفوظ':'☆ حفظ'}</button>
+ ${admin&&a.status==='pending'?`<button data-act="ok" data-id="${a.id}">وافق</button>`:''}
+ ${admin||a.user_id===user?.id?`<button data-act="del" data-id="${a.id}">مسح</button>`:''}</div></div></article>`).join('')||'<p>مفيش إعلانات مطابقة.</p>';
+}
+async function load(){
+ const {data,error}=await sb.from('listings').select('*').order('created_at',{ascending:false});
+ if(error){$('list').textContent='تعذر تحميل الإعلانات: '+error.message;return}
+ ads=data;const v=$('region').value;$('region').innerHTML=opts([...new Set(ads.map(a=>a.region))],'كل المناطق');$('region').value=v;render();
+}
+$('type').innerHTML=opts(types,'كل الأنواع');$('newType').innerHTML=opts(types);
+['q','type','region','minArea','max','rooms'].forEach(i=>$(i).oninput=render);
+
+$('list').onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const id=+b.dataset.id,a=ads.find(x=>x.id===id),act=b.dataset.act;
+ if(act==='fav'){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];store.set('favs',JSON.stringify(favs));return render()}
+ if(act==='ok'){const {error}=await sb.from('listings').update({status:'approved'}).eq('id',id);if(error)alert(error.message);return load()}
+ if(act==='del'){
+  if(b.textContent!=='تأكيد المسح'){b.textContent='تأكيد المسح';return}
+  if(a.media.length)await sb.storage.from('media').remove(a.media);
+  const {error}=await sb.from('listings').delete().eq('id',id);if(error)alert(error.message);return load()}
+ const d=$('details');
+ d.innerHTML=`${a.media.map(tag).join('')}<h2>${esc(a.title)}</h2><div class="price">${money(a.price)}</div>
+ <p>${info(a)}<br>${esc(a.place)}</p><p>${esc(a.description)}</p><div class="row">
+ ${/^https:\/\//.test(a.map||'')?`<a class="btn" target="_blank" rel="noopener" href="${esc(a.map)}">المكان على الخريطة</a>`:''}
+ <a class="btn" href="tel:${esc(a.phone)}">اتصل</a><a class="btn" target="_blank" rel="noopener" href="https://wa.me/2${esc(a.phone)}?text=${encodeURIComponent('مهتم بإعلانك على عقارات البتول: '+a.title)}">واتساب</a>
+ ${a.fb?`<a class="btn" target="_blank" rel="noopener" href="https://m.me/${encodeURIComponent(a.fb)}">ماسنجر</a>`:''}
+ <button id="close">إغلاق</button></div>`;
+ $('close').onclick=()=>d.close();d.showModal();
+};
+$('details').onclose=()=>$('details').innerHTML='';
+function setView(v){view=view===v?'all':v;$('favBtn').textContent=view==='fav'?'كل الإعلانات':'المفضلة';$('mineBtn').textContent=view==='mine'?'كل الإعلانات':'إعلاناتي';render()}
+$('favBtn').onclick=()=>setView('fav');
+$('mineBtn').onclick=()=>setView('mine');
+$('addBtn').onclick=()=>$(user?'add':'auth').showModal();
+$('cancel').onclick=()=>$('add').close();
+
+$('loginBtn').onclick=()=>user?sb.auth.signOut():$('auth').showModal();
+$('authCancel').onclick=()=>$('auth').close();
+async function sign(method){
+ if(!$('authForm').reportValidity())return;
+ const {data,error}=await sb.auth[method]({email:$('email').value,password:$('pass').value});
+ if(error)return $('authMsg').textContent=error.message;
+ if(!data.session)return $('authMsg').textContent='افتح الإيميل وأكد الحساب.';
+ $('authMsg').textContent='';$('auth').close();
+}
+$('authForm').onsubmit=e=>{e.preventDefault();sign('signInWithPassword')};
+$('signup').onclick=()=>sign('signUp');
+sb.auth.onAuthStateChange((_,session)=>setTimeout(async()=>{
+ user=session?.user||null;admin=false;
+ if(user){const {data}=await sb.from('admins').select('user_id');admin=!!data?.length}
+ $('loginBtn').textContent=user?'خروج':'دخول';$('mineBtn').hidden=!user;if(!user)view='all';load();
+}));
+
+$('here').onclick=()=>{
+ const fail=()=>$('here').textContent='تعذر تحديد المكان، الصق الرابط';
+ navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{$('map').value=`https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`},fail):fail();
+};
+$('form').onsubmit=async e=>{
+ e.preventDefault();
+ const f=e.target,btn=f.querySelector('.primary'),files=[...$('media').files];
+ if(files.some(x=>x.size>50*1024*1024))return alert('أقصى حجم للملف 50 ميجا.');
+ const a=Object.fromEntries(new FormData(f));
+ Object.assign(a,{price:+a.price,area:+a.area,rooms:+a.rooms||null,media:[]});
+ btn.disabled=true;btn.textContent='جاري الرفع...';
+ try{
+  for(const [i,file] of files.entries()){
+   const path=`${user.id}/${Date.now()}-${i}.${file.name.split('.').pop().toLowerCase()}`;
+   const {error}=await sb.storage.from('media').upload(path,file);
+   if(error)throw error;a.media.push(path);
+  }
+  const {error}=await sb.from('listings').insert(a);if(error)throw error;
+  f.reset();$('add').close();alert('إعلانك اتبعت للمراجعة.');load();
+ }catch(err){alert('ما اتنشرش: '+err.message)}
+ btn.disabled=false;btn.textContent='انشر الإعلان';
+};
+</script>
+</body>
+</html>
